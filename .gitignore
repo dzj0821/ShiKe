@@ -1,0 +1,5 @@
+/.build/
+/ShiKe.apk
+/ShiKe-*.apk
+/ShiKe-source.zip
+__pycache__/
