@@ -610,9 +610,11 @@ public final class MainActivity extends Activity {
     }
 
     private void entryOptions(Journal.Entry entry) {
-        new AlertDialog.Builder(this).setTitle(entryTitle(entry)).setItems(new String[]{"编辑", "删除"}, (dialog, index) -> {
+        new AlertDialog.Builder(this).setTitle(entryTitle(entry)).setItems(new String[]{"编辑", "再来一份", "删除"}, (dialog, index) -> {
             if (index == 0) {
                 editRecord(entry);
+            } else if (index == 1) {
+                repeatRecordToday(entry);
             } else {
                 new AlertDialog.Builder(this).setMessage("删除这条饮食记录？")
                         .setNegativeButton("取消", null)
@@ -627,6 +629,20 @@ public final class MainActivity extends Activity {
             }
         }).show();
     }
+
+    private void repeatRecordToday(Journal.Entry entry) {
+        LocalDate today = LocalDate.now();
+        try {
+            journal.save(today, new Journal.Entry(0, entry.name, entry.amount, entry.estimated,
+                    entry.foodId, entry.serving, entry.energyUnit, entry.packaging));
+        } catch (SQLiteException error) {
+            Toast.makeText(this, "添加失败，请重试", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (today.equals(day)) render();
+        Toast.makeText(this, "已添加到今天的饮食记录", Toast.LENGTH_SHORT).show();
+    }
+
     private String entryTitle(Journal.Entry entry) {
         FoodCatalog.Food food = entry.foodId == null ? null : catalog.byId(entry.foodId);
         return food == null ? entry.name : food.name;
